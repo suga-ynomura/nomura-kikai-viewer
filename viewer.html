@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<title>SVG Viewer</title>
+<style>
+  body { margin: 0; background: #eee; display: flex; justify-content: center; }
+  #container { position: relative; }
+  #image { position: absolute; top: 0; left: 0; z-index: 1; }
+  svg { position: absolute; top: 0; left: 0; z-index: 2; }
+  a rect { fill: rgba(255,0,0,0.2); stroke: red; stroke-width: 2; }
+</style>
+</head>
+<body>
+
+<div id="container">
+  <img id="image" src="" />
+  <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+</div>
+
+<script>
+(async function(){
+  const bom = await fetch("bom.json").then(r => r.json());
+
+  // PNGの読み込み
+  const img = document.getElementById("image");
+  img.src = bom.image;
+
+  img.onload = function(){
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+
+    const svg = document.getElementById("svg");
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+
+    bom.hotspots.forEach(hs => {
+      const url =
+        `https://oguh6.cybozu.com/k/63/edit?katasiki=${encodeURIComponent(hs.to)}`;
+
+      const a = document.createElementNS("http://www.w3.org/2000/svg", "a");
+      a.setAttribute("href", url);
+      a.setAttribute("target", "_blank");
+
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", hs.x);
+      rect.setAttribute("y", hs.y);
+      rect.setAttribute("width", hs.w);
+      rect.setAttribute("height", hs.h);
+
+      a.appendChild(rect);
+      svg.appendChild(a);
+    });
+  };
+})();
+</script>
+
+</body>
+</html>
